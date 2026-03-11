@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulario Idea · Proyecto — Ciencia para el Ser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F4F5F0;
+      --surface: #FFFFFF;
+      --surface-high: #F0F1EC;
+      --border: #DDDEDA;
+      --accent: #2D6A2D;
+      --accent-dim: rgba(45,106,45,0.08);
+      --accent-dim-border: rgba(45,106,45,0.25);
+      --text: #1A1A1A;
+      --text-muted: #555;
+      --text-dim: #999;
+      --error: #CC2222;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    .app { max-width: 820px; margin: 0 auto; padding: 48px 24px 120px; }
+
+    /* HEADER */
+    .header { margin-bottom: 56px; }
+    .header-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+    .header-logo-text { display: flex; flex-direction: column; }
+    .header-logo-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: 0.04em; }
+    .header-logo-sub { font-size: 11px; color: var(--text-muted); }
+    .logo-circle {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--accent); display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-weight: 800; color: white; font-size: 16px;
+      letter-spacing: -0.02em; flex-shrink: 0;
+    }
+
+    .header-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent-dim); border: 1px solid var(--accent-dim-border);
+      color: var(--accent); font-size: 11px; font-family: 'Syne', sans-serif;
+      font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 6px 14px; border-radius: 2px; margin-bottom: 24px;
+    }
+    .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; display: inline-block; }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity: 0.4; } }
+
+    .header h1 {
+      font-family: 'Syne', sans-serif; font-size: clamp(28px, 5vw, 44px);
+      font-weight: 800; line-height: 1.1; letter-spacing: -0.02em;
+      color: var(--text); margin-bottom: 12px;
+    }
+    .header h1 span { color: var(--accent); }
+    .header p { color: var(--text-muted); font-size: 15px; line-height: 1.6; max-width: 480px; }
+
+    /* PROGRESS */
+    .progress-label { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; color: var(--text-dim); letter-spacing: 0.1em; margin-bottom: 8px; }
+    .progress-bar { display: flex; gap: 6px; margin-bottom: 48px; }
+    .progress-seg { height: 3px; flex: 1; border-radius: 2px; background: var(--surface-high); transition: background 0.3s; }
+    .progress-seg.active { background: var(--accent); }
+
+    /* SECCIONES */
+    .seccion {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 4px; padding: 36px; margin-bottom: 24px;
+      transition: border-color 0.2s;
+    }
+    .seccion:focus-within { border-color: var(--accent-dim-border); }
+    .seccion-header { margin-bottom: 28px; display: flex; align-items: flex-start; gap: 16px; }
+    .seccion-id {
+      width: 32px; height: 32px; min-width: 32px;
+      background: var(--accent-dim); border: 1px solid var(--accent-dim-border);
+      color: var(--accent); font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 13px; border-radius: 2px; display: flex; align-items: center; justify-content: center;
+      margin-top: 2px;
+    }
+    .seccion-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--text); }
+    .seccion-sub { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+    /* CAMPOS */
+    .campo { margin-bottom: 24px; }
+    .campo label {
+      display: block; font-size: 12px; font-weight: 500; font-family: 'Syne', sans-serif;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;
+    }
+    .campo label .req { color: var(--accent); margin-left: 4px; }
+    .campo input, .campo textarea, .campo select {
+      width: 100%; background: var(--surface-high); border: 1px solid var(--border);
+      color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px;
+      padding: 12px 14px; border-radius: 3px; outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      appearance: none; -webkit-appearance: none;
+    }
+    .campo input:focus, .campo textarea:focus, .campo select:focus {
+      border-color: var(--accent-dim-border); background: #fff;
+    }
+    .campo input::placeholder, .campo textarea::placeholder { color: var(--text-dim); }
+    .campo textarea { resize: vertical; min-height: 88px; line-height: 1.6; }
+    .campo select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+    /* BOTONES */
+    .btn-analizar {
+      width: 100%; padding: 18px; background: var(--accent); color: #fff;
+      border: none; border-radius: 3px; font-family: 'Syne', sans-serif;
+      font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      cursor: pointer; transition: all 0.2s; margin-top: 16px;
+    }
+    .btn-analizar:hover:not(:disabled) { background: #235523; transform: translateY(-1px); }
+    .btn-analizar:disabled { background: #C8C9C4; color: #888; cursor: not-allowed; }
+    .btn-nuevo {
+      padding: 12px 24px; background: transparent; color: var(--accent);
+      border: 1px solid var(--accent-dim-border); border-radius: 3px;
+      font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+      transition: all 0.2s; margin-top: 32px; display: inline-block;
+    }
+    .btn-nuevo:hover { background: var(--accent-dim); }
+
+    /* ERROR */
+    .error-msg {
+      background: rgba(204,34,34,0.08); border: 1px solid rgba(204,34,34,0.25);
+      color: var(--error); padding: 16px 20px; border-radius: 3px; font-size: 13px; margin-top: 16px;
+    }
+
+    /* LOADING */
+    #loading { display: none; text-align: center; padding: 80px 24px; }
+    .loading-spinner {
+      width: 40px; height: 40px; border: 2px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loading p { color: var(--text-muted); font-size: 14px; }
+    #loading strong { color: var(--accent); font-family: 'Syne', sans-serif; display: block; font-size: 16px; margin-bottom: 8px; }
+
+    /* RESULTADO */
+    #resultado { display: none; animation: fadeUp 0.5s ease; }
+    @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: none; } }
+
+    .analisis-header {
+      background: var(--accent-dim); border: 1px solid var(--accent-dim-border);
+      border-radius: 4px; padding: 32px 36px; margin-bottom: 24px;
+    }
+    .analisis-header h2 {
+      font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800;
+      color: var(--text); margin-bottom: 6px; letter-spacing: -0.01em;
+    }
+    .analisis-header p { color: var(--text-muted); font-size: 13px; }
+
+    .analisis-bloque {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 4px; padding: 32px 36px; margin-bottom: 20px;
+    }
+    .analisis-bloque-title {
+      font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+      margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+    }
+    .analisis-bloque-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .analisis-content { color: var(--text); font-size: 14px; line-height: 1.9; white-space: pre-wrap; }
+
+    .foda-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .foda-item { background: var(--surface-high); border-radius: 3px; padding: 20px; border: 1px solid var(--border); }
+    .foda-item h4 { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; }
+    .foda-f h4 { color: #1e8a5e; }
+    .foda-d h4 { color: #b85c00; }
+    .foda-o h4 { color: #1a6eaa; }
+    .foda-a h4 { color: #b82222; }
+    .foda-item p { font-size: 13px; line-height: 1.7; color: var(--text-muted); white-space: pre-wrap; }
+
+    @media (max-width: 600px) {
+      .seccion { padding: 24px 18px; }
+      .analisis-bloque { padding: 24px 18px; }
+      .foda-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="top">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-logo">
+      <div class="logo-circle">CS</div>
+      <div class="header-logo-text">
+        <span class="header-logo-name">Ciencia para el Ser</span>
+        <span class="header-logo-sub">Fundación · cienciaparaelser.org</span>
+      </div>
+    </div>
+    <div class="header-tag"><span class="dot"></span>Sistema de evaluación de proyectos</div>
+    <h1>Formulario de<br /><span>Idea · Proyecto</span></h1>
+    <p>Completá los campos para generar un análisis integral automático con diagnóstico, PIFA, FODA, conclusiones y líneas de acción.</p>
+  </div>
+
+  <!-- FORMULARIO -->
+  <div id="formulario">
+    <div class="progress-label" id="progress-label">Completado: 0%</div>
+    <div class="progress-bar">
+      <div class="progress-seg" id="seg0"></div>
+      <div class="progress-seg" id="seg1"></div>
+      <div class="progress-seg" id="seg2"></div>
+      <div class="progress-seg" id="seg3"></div>
+      <div class="progress-seg" id="seg4"></div>
+    </div>
+
+    <!-- SECCIÓN A -->
+    <div class="seccion">
+      <div class="seccion-header">
+        <div class="seccion-id">A</div>
+        <div>
+          <div class="seccion-title">Identificación</div>
+          <div class="seccion-sub">¿Quiénes están detrás de esta idea?</div>
+        </div>
+      </div>
+      <div class="campo">
+        <label>Título del proyecto <span class="req">*</span></label>
+        <input type="text" id="titulo" placeholder="Nombre claro y representativo" oninput="actualizarProgreso()" />
+      </div>
+      <div class="campo">
+        <label>Líder del proyecto <span class="req">*</span></label>
+        <input type="text" id="lider" placeholder="Nombre y apellido" oninput="actualizarProgreso()" />
+      </div>
+      <div class="campo">
+        <label>Equipo</label>
+        <textarea id="equipo" placeholder="Nombres, roles y disciplinas" oninput="actualizarProgreso()"></textarea>
+      </div>
+      <div class="campo">
+        <label>Institución que representa</label>
+        <input type="text" id="institucion" placeholder="Organización principal" oninput="actualizarProgreso()" />
+      </div>
+      <div class="campo">
+        <label>Tipo de proyecto <span class="req">*</span></label>
+        <select id="tipo" onchange="actualizarProgreso()">
+          <option value="">— Seleccionar —</option>
+          <option>Investigación científica</option>
+          <option>Incidencia política</option>
+          <option>Desarrollo tecnológico</option>
+          <option>Programa educativo</option>
+          <option>Emprendimiento social</option>
+          <option>Comunicación / Divulgación</option>
+          <option>Alianza estratégica</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Responsable interno (Fundación)</label>
+        <input type="text" id="responsableInterno" placeholder="Nombre del referente interno" oninput="actualizarProgreso()" />
+      </div>
+      <div class="campo">
+        <label>Responsable externo / red</label>
+        <input type="text" id="responsableExterno" placeholder="Nombre o red de apoyo" oninput="actualizarProgreso()" />
+      </div>
+    </div>
+
+    <!-- SECCIÓN B -->
+    <div class="seccion">
+      <div class="seccion-header">
+        <div class="seccion-id">B</div>
+        <div>
+          <div class="seccion-title">El Problema</div>
+          <div class="seccion-sub">¿Qué situación se busca transformar?</div>
+        </div>
+      </div>
+      <div class="campo">
+        <label>Área de misión <span class="req">*</span></label>
+        <select id="areaMision" onchange="actualizarProgreso()">
+          <option value="">— Seleccionar —</option>
+          <option>Salud pública</option>
+          <option>Alimentación y agroindustria</option>
+          <option>Ambiente y biodiversidad</option>
+          <option>Educación y ciencia</option>
+          <option>Políticas públicas</option>
+          <option>Tecnología e innovación</option>
+          <option>Programas transversales</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Programa existente o a crear</label>
+        <select id="programa" onchange="actualizarProgreso()">
+          <option value="">— Seleccionar —</option>
+          <option>Agroecología</option>
+          <option>Nutrición Infantil</option>
+          <option>Alimentación Social</option>
+          <option>Incorporación de IT</option>
+          <option>Políticas Públicas</option>
+          <option>Programa 5</option>
+          <option>Programa 6</option>
+          <option>Programa 7</option>
+          <option>Nuevo programa a crear</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Diagnóstico inicial <span class="req">*</span></label>
+        <textarea id="diagnostico" placeholder="Contexto, datos, evidencia disponible sobre el problema" rows="4" oninput="actualizarProgreso()"></textarea>
+      </div>
+      <div class="campo">
+        <label>Descripción breve del problema <span class="req">*</span></label>
+        <textarea id="problema" placeholder="Síntesis clara del problema central" oninput="actualizarProgreso()"></textarea>
+      </div>
+    </div>
+
+    <!-- SECCIÓN C -->
+    <div class="seccion">
+      <div class="seccion-header">
+        <div class="seccion-id">C</div>
+        <div>
+          <div class="seccion-title">La Solución</div>
+          <div class="seccion-sub">¿Qué se propone hacer y en qué estadío está?</div>
+        </div>
+      </div>
+      <div class="campo">
+        <label>Descripción breve de la solución propuesta <span class="req">*</span></label>
+        <textarea id="solucion" placeholder="¿Cómo aborda el problema?" oninput="actualizarProgreso()"></textarea>
+      </div>
+      <div class="campo">
+        <label>Estrategia de abordaje</label>
+        <textarea id="estrategia" placeholder="Metodología, pasos, enfoque" oninput="actualizarProgreso()"></textarea>
+      </div>
+      <div class="campo">
+        <label>Estadío de avance (TRL)</label>
+        <select id="trl" onchange="actualizarProgreso()">
+          <option value="">— Seleccionar —</option>
+          <option>TRL 1 — Principios básicos observados</option>
+          <option>TRL 2 — Concepto tecnológico formulado</option>
+          <option>TRL 3 — Prueba de concepto experimental</option>
+          <option>TRL 4 — Validado en laboratorio</option>
+          <option>TRL 5 — Validado en entorno relevante</option>
+          <option>TRL 6 — Demostrado en entorno relevante</option>
+          <option>TRL 7 — Demostración en entorno operacional</option>
+          <option>TRL 8 — Sistema completo y calificado</option>
+          <option>TRL 9 — Sistema probado en operación</option>
+          <option>N/A — No aplica</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>¿Existe propiedad intelectual? ¿Se puede desarrollar?</label>
+        <textarea id="propiedadIntelectual" placeholder="Patentes, know-how, restricciones legales, potencial de desarrollo" oninput="actualizarProgreso()"></textarea>
+      </div>
+    </div>
+
+    <!-- SECCIÓN D -->
+    <div class="seccion">
+      <div class="seccion-header">
+        <div class="seccion-id">D</div>
+        <div>
+          <div class="seccion-title">Viabilidad e Impacto</div>
+          <div class="seccion-sub">¿Qué resultados se esperan y con qué recursos?</div>
+        </div>
+      </div>
+      <div class="campo">
+        <label>Resultado clave esperado <span class="req">*</span></label>
+        <textarea id="resultadoClave" placeholder="¿Qué cambio concreto generará?" oninput="actualizarProgreso()"></textarea>
+      </div>
+      <div class="campo">
+        <label>KPIs (indicadores de éxito)</label>
+        <textarea id="kpis" placeholder="Métricas cuantitativas y cualitativas" oninput="actualizarProgreso()"></textarea>
+      </div>
+      <div class="campo">
+        <label>Objetivo comunicacional</label>
+        <textarea id="objetivoComunicacional" placeholder="¿Qué se busca comunicar a quién?" oninput="actualizarProgreso()"></textarea>
+      </div>
+      <div class="campo">
+        <label>Impacto esperado <span class="req">*</span></label>
+        <textarea id="impactoEsperado" placeholder="Social, ambiental, económico, político..." oninput="actualizarProgreso()"></textarea>
+      </div>
+      <div class="campo">
+        <label>Presupuesto estimado (USD)</label>
+        <input type="text" id="presupuesto" placeholder="Monto aproximado o rango" oninput="actualizarProgreso()" />
+      </div>
+      <div class="campo">
+        <label>Trascendencia</label>
+        <select id="trascendencia" onchange="actualizarProgreso()">
+          <option value="">— Seleccionar —</option>
+          <option>Muy alta</option>
+          <option>Alta</option>
+          <option>Media</option>
+          <option>Baja</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Instituciones aliadas o potenciales</label>
+        <textarea id="institucionesAliadas" placeholder="Organizaciones, referentes, redes" oninput="actualizarProgreso()"></textarea>
+      </div>
+    </div>
+
+    <!-- SECCIÓN E -->
+    <div class="seccion">
+      <div class="seccion-header">
+        <div class="seccion-id">E</div>
+        <div>
+          <div class="seccion-title">Estado Actual</div>
+          <div class="seccion-sub">¿En qué punto está hoy la idea?</div>
+        </div>
+      </div>
+      <div class="campo">
+        <label>Estado del proyecto</label>
+        <textarea id="estado" placeholder="¿Qué se hizo? ¿Qué está pendiente?" oninput="actualizarProgreso()"></textarea>
+      </div>
+      <div class="campo">
+        <label>Observaciones adicionales</label>
+        <textarea id="observaciones" placeholder="Cualquier dato relevante que no encaje en los campos anteriores" oninput="actualizarProgreso()"></textarea>
+      </div>
+    </div>
+
+    <div id="error-msg" class="error-msg" style="display:none;"></div>
+
+    <button class="btn-analizar" id="btn-analizar" onclick="analizar()" disabled>
+      Completar campos obligatorios (*) para continuar
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loading">
+    <div class="loading-spinner"></div>
+    <strong>Analizando el proyecto...</strong>
+    <p>Generando diagnóstico, PIFA, FODA, conclusiones y líneas de acción.</p>
+  </div>
+
+  <!-- RESULTADO -->
+  <div id="resultado">
+    <div class="analisis-header">
+      <div class="header-tag"><span class="dot"></span>Análisis generado</div>
+      <h2>Análisis Integral del Proyecto</h2>
+      <p id="resultado-fecha">Generado por Ciencia para el Ser</p>
+    </div>
+    <div id="resultado-bloques"></div>
+    <button class="btn-nuevo" onclick="resetear()">← Nuevo análisis</button>
+  </div>
+
+</div>
+
+<script>
+  const REQUERIDOS = ["titulo","lider","tipo","areaMision","diagnostico","problema","solucion","resultadoClave","impactoEsperado"];
+  const TODOS = ["titulo","lider","equipo","institucion","tipo","responsableInterno","responsableExterno","areaMision","programa","diagnostico","problema","solucion","estrategia","trl","propiedadIntelectual","resultadoClave","kpis","objetivoComunicacional","impactoEsperado","presupuesto","trascendencia","institucionesAliadas","estado","observaciones"];
+
+  function val(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : "";
+  }
+
+  function actualizarProgreso() {
+    const llenos = TODOS.filter(id => val(id).length > 0).length;
+    const pct = Math.round((llenos / TODOS.length) * 100);
+    document.getElementById("progress-label").textContent = `Completado: ${pct}%`;
+    const segsActivos = Math.round((pct / 100) * 5);
+    for (let i = 0; i < 5; i++) {
+      document.getElementById(`seg${i}`).classList.toggle("active", i < segsActivos);
+    }
+    const completo = REQUERIDOS.every(id => val(id).length > 0);
+    const btn = document.getElementById("btn-analizar");
+    btn.disabled = !completo;
+    btn.textContent = completo ? "Generar análisis integral →" : "Completar campos obligatorios (*) para continuar";
+  }
+
+  function buildPrompt() {
+    return `Sos analista senior de la Fundación Ciencia para el Ser (cienciaparaelser.org). Tu misión es analizar ideas de proyectos con rigor científico, visión estratégica y enfoque en salud pública, desarrollo humano, agroecología y sostenibilidad.
+
+A continuación te presento los datos de una idea de proyecto. Generá un análisis exhaustivo y estructurado, siguiendo EXACTAMENTE este formato con estos títulos en mayúsculas:
+
+DIAGNÓSTICO INTEGRAL
+[Contexto amplio, datos relevantes, situación actual del tema, marcos normativos o científicos pertinentes. Mínimo 3 párrafos.]
+
+ANÁLISIS PIFA
+Pertinencia: [Alineación con la misión de la Fundación y necesidades del contexto]
+Impacto en la Misión: [Cómo contribuye a los objetivos fundacionales]
+Factibilidad: [Viabilidad técnica, operativa, legal y financiera]
+Aceptabilidad: [Riesgos políticos, sociales e institucionales]
+
+FORTALEZAS
+[Lista de fortalezas internas del proyecto, claras y concretas]
+
+DEBILIDADES
+[Lista de debilidades o limitaciones internas]
+
+OPORTUNIDADES
+[Factores externos favorables]
+
+AMENAZAS
+[Factores externos desfavorables o riesgos]
+
+CONCLUSIONES
+[Factores determinantes. Relaciones de causa-efecto. Síntesis estratégica.]
+
+RECOMENDACIONES
+[Qué conviene hacer: estudiar más (faltan elementos esenciales), pasar a proyecto formal, cerrar, posponer. Justificación clara.]
+
+LÍNEAS DE ACCIÓN
+Corto plazo (0-6 meses): [Acciones inmediatas]
+Mediano plazo (6-18 meses): [Acciones de desarrollo]
+Largo plazo (18+ meses): [Acciones de consolidación o escala]
+
+---
+DATOS DEL PROYECTO:
+
+TÍTULO: ${val("titulo")}
+LÍDER: ${val("lider")}
+EQUIPO: ${val("equipo") || "No especificado"}
+INSTITUCIÓN: ${val("institucion") || "No especificada"}
+TIPO: ${val("tipo")}
+RESPONSABLE INTERNO: ${val("responsableInterno") || "No especificado"}
+RESPONSABLE EXTERNO: ${val("responsableExterno") || "No especificado"}
+
+ÁREA DE MISIÓN: ${val("areaMision")}
+PROGRAMA: ${val("programa") || "No especificado"}
+DIAGNÓSTICO INICIAL: ${val("diagnostico")}
+DESCRIPCIÓN DEL PROBLEMA: ${val("problema")}
+
+SOLUCIÓN PROPUESTA: ${val("solucion")}
+ESTRATEGIA DE ABORDAJE: ${val("estrategia") || "No especificada"}
+ESTADÍO TRL: ${val("trl") || "No especificado"}
+PROPIEDAD INTELECTUAL: ${val("propiedadIntelectual") || "No especificado"}
+
+RESULTADO CLAVE ESPERADO: ${val("resultadoClave")}
+KPIs: ${val("kpis") || "No especificados"}
+OBJETIVO COMUNICACIONAL: ${val("objetivoComunicacional") || "No especificado"}
+IMPACTO ESPERADO: ${val("impactoEsperado")}
+PRESUPUESTO ESTIMADO: ${val("presupuesto") || "No especificado"}
+TRASCENDENCIA: ${val("trascendencia") || "No especificada"}
+INSTITUCIONES ALIADAS: ${val("institucionesAliadas") || "No especificadas"}
+
+ESTADO ACTUAL: ${val("estado") || "No especificado"}
+OBSERVACIONES: ${val("observaciones") || "Ninguna"}`;
+  }
+
+  function mostrar(id) {
+    ["formulario","loading","resultado"].forEach(s => {
+      document.getElementById(s).style.display = s === id ? "block" : "none";
+    });
+    document.getElementById("top").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function parseAnalisis(texto) {
+    const sections = {};
+    const patterns = [
+      { key: "diagnostico", regex: /DIAGNÓSTICO INTEGRAL([\s\S]*?)(?=ANÁLISIS PIFA|$)/i },
+      { key: "pifa",        regex: /ANÁLISIS PIFA([\s\S]*?)(?=FORTALEZAS|ANÁLISIS FODA|$)/i },
+      { key: "fortalezas",  regex: /FORTALEZAS([\s\S]*?)(?=DEBILIDADES|$)/i },
+      { key: "debilidades", regex: /DEBILIDADES([\s\S]*?)(?=OPORTUNIDADES|$)/i },
+      { key: "oportunidades",regex: /OPORTUNIDADES([\s\S]*?)(?=AMENAZAS|$)/i },
+      { key: "amenazas",    regex: /AMENAZAS([\s\S]*?)(?=CONCLUSIONES|$)/i },
+      { key: "conclusiones",regex: /CONCLUSIONES([\s\S]*?)(?=RECOMENDACIONES|$)/i },
+      { key: "recomendaciones",regex: /RECOMENDACIONES([\s\S]*?)(?=LÍNEAS DE ACCIÓN|LINEAS DE ACCION|$)/i },
+      { key: "lineas",      regex: /LÍNEAS DE ACCIÓN([\s\S]*?)$/i },
+    ];
+    patterns.forEach(({ key, regex }) => {
+      const m = texto.match(regex);
+      if (m && m[1]) sections[key] = m[1].trim();
+    });
+    return sections;
+  }
+
+  function renderResultado(texto) {
+    const s = parseAnalisis(texto);
+    const hasSections = Object.keys(s).length >= 3;
+    const container = document.getElementById("resultado-bloques");
+    container.innerHTML = "";
+
+    if (!hasSections) {
+      container.innerHTML = `<div class="analisis-bloque"><div class="analisis-content">${texto.replace(/</g,"&lt;")}</div></div>`;
+      return;
+    }
+
+    const bloque = (num, titulo, contenido) => {
+      if (!contenido) return "";
+      return `<div class="analisis-bloque">
+        <div class="analisis-bloque-title">${num} — ${titulo}</div>
+        <div class="analisis-content">${contenido.replace(/</g,"&lt;")}</div>
+      </div>`;
+    };
+
+    container.innerHTML += bloque("01", "Diagnóstico Integral", s.diagnostico);
+    container.innerHTML += bloque("02", "Análisis PIFA", s.pifa);
+
+    if (s.fortalezas || s.debilidades) {
+      container.innerHTML += `<div class="analisis-bloque">
+        <div class="analisis-bloque-title">03 — Análisis FODA</div>
+        <div class="foda-grid">
+          <div class="foda-item foda-f"><h4>Fortalezas</h4><p>${(s.fortalezas||"—").replace(/</g,"&lt;")}</p></div>
+          <div class="foda-item foda-d"><h4>Debilidades</h4><p>${(s.debilidades||"—").replace(/</g,"&lt;")}</p></div>
+          <div class="foda-item foda-o"><h4>Oportunidades</h4><p>${(s.oportunidades||"—").replace(/</g,"&lt;")}</p></div>
+          <div class="foda-item foda-a"><h4>Amenazas</h4><p>${(s.amenazas||"—").replace(/</g,"&lt;")}</p></div>
+        </div>
+      </div>`;
+    }
+
+    container.innerHTML += bloque("04", "Conclusiones", s.conclusiones);
+    container.innerHTML += bloque("05", "Recomendaciones", s.recomendaciones);
+    container.innerHTML += bloque("06", "Líneas de Acción", s.lineas);
+  }
+
+  async function analizar() {
+    const errEl = document.getElementById("error-msg");
+    errEl.style.display = "none";
+    mostrar("loading");
+
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          system: "Sos un analista estratégico senior de la Fundación Ciencia para el Ser. Respondés siempre en español. Tus análisis son rigurosos, concretos, bien estructurados y sin preambles innecesarios. Seguís exactamente el formato solicitado.",
+          messages: [{ role: "user", content: buildPrompt() }]
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      const texto = (data.content || []).map(b => b.text || "").join("\n");
+
+      const fecha = new Date().toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" });
+      document.getElementById("resultado-fecha").textContent = `Generado por Ciencia para el Ser · ${fecha}`;
+      renderResultado(texto);
+      mostrar("resultado");
+    } catch (e) {
+      mostrar("formulario");
+      errEl.textContent = "⚠ " + (e.message || "Error al conectar con la API.");
+      errEl.style.display = "block";
+    }
+  }
+
+  function resetear() {
+    TODOS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    actualizarProgreso();
+    mostrar("formulario");
+  }
+
+  // Init
+  mostrar("formulario");
+</script>
+</body>
+</html>
